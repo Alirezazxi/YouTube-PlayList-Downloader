@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class org.apache.commons.compress.archivers.zip.** { *; }
+-keep class com.yausername.** { *; }

@@ -388,6 +388,28 @@ fun MainScreen(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium
                                 )
+                                OutlinedButton(
+                                    onClick = {
+                                        isAnalyzing = true
+                                        scope.launch {
+                                            val res = ytDlpManager.updateYtDlp(useNightly = true)
+                                            analyzeError = res.fold(
+                                                onSuccess = { msg -> "yt-dlp updated: $msg — try Analyze again." },
+                                                onFailure = { err -> err.message ?: "yt-dlp update failed" }
+                                            )
+                                            isAnalyzing = false
+                                        }
+                                    },
+                                    enabled = !isAnalyzing,
+                                    border = BorderStroke(1.dp, palette.accent),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = palette.secondaryBtnBg,
+                                        contentColor = palette.secondaryBtnText
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(strings.updateYtDlpNightlyBtn, fontSize = 12.sp)
+                                }
                             }
                         }
                     }

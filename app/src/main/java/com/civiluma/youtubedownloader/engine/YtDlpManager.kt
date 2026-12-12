@@ -49,12 +49,13 @@ class YtDlpManager(private val context: Context) {
             .getOrDefault("unknown")
     }
 
-    suspend fun updateYtDlp(): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun updateYtDlp(useNightly: Boolean = false): Result<String> = withContext(Dispatchers.IO) {
         ensureInitialized().onFailure { return@withContext Result.failure(it) }
         try {
+            val channel = if (useNightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
             val status = YoutubeDL.getInstance().updateYoutubeDL(
                 context.applicationContext,
-                YoutubeDL.UpdateChannel.STABLE
+                channel
             )
             val ver = YoutubeDL.getInstance().version(context.applicationContext) ?: "latest"
             Result.success("${status?.name ?: "DONE"} ($ver)")

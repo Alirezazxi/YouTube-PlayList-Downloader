@@ -275,41 +275,71 @@ fun SettingsDialog(
 
                 HorizontalDivider(color = palette.border)
 
-                // yt-dlp Engine Version & Self-Update
+                // yt-dlp Engine Version & Self-Update (Stable & Nightly)
                 Text(
                     text = "yt-dlp Engine: $ytDlpVersion",
                     fontSize = 12.sp,
                     color = palette.textMuted
                 )
-                OutlinedButton(
-                    onClick = {
-                        isUpdatingYtDlp = true
-                        updateStatusText = ""
-                        scope.launch {
-                            val res = ytDlpManager.updateYtDlp()
-                            res.fold(
-                                onSuccess = { msg ->
-                                    updateStatusText = msg
-                                    ytDlpVersion = ytDlpManager.getYtDlpVersion()
-                                },
-                                onFailure = { err ->
-                                    updateStatusText = err.message ?: "Update failed"
-                                }
-                            )
-                            isUpdatingYtDlp = false
-                        }
-                    },
-                    enabled = !isUpdatingYtDlp,
-                    border = BorderStroke(1.dp, palette.accent),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = palette.secondaryBtnBg,
-                        contentColor = palette.secondaryBtnText,
-                        disabledContainerColor = palette.disabledBtnBg,
-                        disabledContentColor = palette.disabledBtnText
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (isUpdatingYtDlp) strings.updatingYtDlp else strings.updateYtDlpBtn, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            isUpdatingYtDlp = true
+                            updateStatusText = ""
+                            scope.launch {
+                                ytDlpManager.updateYtDlp(useNightly = false).fold(
+                                    onSuccess = { msg ->
+                                        updateStatusText = msg
+                                        ytDlpVersion = ytDlpManager.getYtDlpVersion()
+                                    },
+                                    onFailure = { err ->
+                                        updateStatusText = err.message ?: "Update failed"
+                                    }
+                                )
+                                isUpdatingYtDlp = false
+                            }
+                        },
+                        enabled = !isUpdatingYtDlp,
+                        border = BorderStroke(1.dp, palette.accent),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = palette.secondaryBtnBg,
+                            contentColor = palette.secondaryBtnText,
+                            disabledContainerColor = palette.disabledBtnBg,
+                            disabledContentColor = palette.disabledBtnText
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (isUpdatingYtDlp) strings.updatingYtDlp else strings.updateYtDlpBtn, fontSize = 11.sp, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            isUpdatingYtDlp = true
+                            updateStatusText = ""
+                            scope.launch {
+                                ytDlpManager.updateYtDlp(useNightly = true).fold(
+                                    onSuccess = { msg ->
+                                        updateStatusText = msg
+                                        ytDlpVersion = ytDlpManager.getYtDlpVersion()
+                                    },
+                                    onFailure = { err ->
+                                        updateStatusText = err.message ?: "Update failed"
+                                    }
+                                )
+                                isUpdatingYtDlp = false
+                            }
+                        },
+                        enabled = !isUpdatingYtDlp,
+                        border = BorderStroke(1.dp, palette.strongBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = palette.secondaryBtnBg,
+                            contentColor = palette.secondaryBtnText,
+                            disabledContainerColor = palette.disabledBtnBg,
+                            disabledContentColor = palette.disabledBtnText
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (isUpdatingYtDlp) strings.updatingYtDlp else strings.updateYtDlpNightlyBtn, fontSize = 11.sp, maxLines = 1)
+                    }
                 }
                 if (updateStatusText.isNotBlank()) {
                     Text(updateStatusText, fontSize = 11.sp, color = palette.accentDark)

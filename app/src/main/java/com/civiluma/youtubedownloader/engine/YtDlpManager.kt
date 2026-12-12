@@ -255,7 +255,7 @@ class YtDlpManager(private val context: Context) {
 
             val formatsArr = obj.optJSONArray("formats")
             val parsedFormats = mutableListOf<VideoFormatInfo>()
-            val heightSet = sortedSetOf(compareByDescending { it })
+            val heightSet = sortedSetOf(compareByDescending<Int> { it })
 
             if (formatsArr != null) {
                 for (i in 0 until formatsArr.length()) {
